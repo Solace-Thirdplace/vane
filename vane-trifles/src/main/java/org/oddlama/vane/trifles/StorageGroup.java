@@ -231,6 +231,7 @@ public class StorageGroup extends Listener<Trifles> {
         }
 
         update_storage_item(owner_and_item.getRight(), event.getInventory());
+        save_next_tick(player, event.getInventory());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -245,6 +246,27 @@ public class StorageGroup extends Listener<Trifles> {
         }
 
         update_storage_item(owner_and_item.getRight(), event.getInventory());
+        save_next_tick(player, event.getInventory());
+    }
+
+    /**
+     * The click and drag events fire before the click is applied, so the save above writes the
+     * screen as it was one click ago. Saving again on the player's next tick writes the click
+     * itself, so the item stays at most a tick behind the screen instead of a click. A screen that
+     * closed in between was saved by the close, and is skipped.
+     */
+    private void save_next_tick(final Player player, final Inventory inventory) {
+        schedule_for(
+            player,
+            () -> {
+                final var owner_and_item = open_block_state_inventories.get(inventory);
+                if (owner_and_item == null || !owner_and_item.getLeft().equals(player.getUniqueId())) {
+                    return;
+                }
+                update_storage_item(owner_and_item.getRight(), inventory);
+            },
+            1
+        );
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
