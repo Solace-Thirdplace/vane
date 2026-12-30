@@ -64,6 +64,10 @@ public class LootChestProtector extends Listener<Core> {
                     // Allow
                     return;
                 }
+                if (elapsed >= 30000) {
+                    // The window has passed, so this attempt counts as a new first one.
+                    block_attempts.put(player.getUniqueId(), now);
+                }
             } else {
                 block_attempts.put(player.getUniqueId(), now);
             }
